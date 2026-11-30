@@ -127,46 +127,46 @@ public class DamengRecord extends DBObject implements DBRecord, Destroyable {
         return property;
     }
 
-    /**
-     * 获取数据
-     *
-     * @param column 字段名
-     * @return 数据
-     */
-    public Object getValue(String column) {
-        DamengRecordProperty property = this.getProperty(column);
-        return property == null ? null : property.get();
-    }
-
-    /**
-     * 获取原始数据
-     *
-     * @param column 字段名
-     * @return 原始数据
-     */
-    public Object getOriginal(String column) {
-        DamengRecordProperty property = this.getProperty(column);
-        return property == null ? null : property.getOriginal();
-    }
-
-    /**
-     * 获取字段列表
-     *
-     * @return 字段列表
-     */
-    public Set<String> columns() {
-        return this.properties.keySet();
-    }
-
-    /**
-     * 获取记录属性
-     *
-     * @param key 键
-     * @return 属性
-     */
-    public DamengRecordProperty getProperty(String key) {
-        return this.properties.get(key);
-    }
+//    /**
+//     * 获取数据
+//     *
+//     * @param column 字段名
+//     * @return 数据
+//     */
+//    public Object getValue(String column) {
+//        DamengRecordProperty property = this.getProperty(column);
+//        return property == null ? null : property.get();
+//    }
+//
+//    /**
+//     * 获取原始数据
+//     *
+//     * @param column 字段名
+//     * @return 原始数据
+//     */
+//    public Object getOriginal(String column) {
+//        DamengRecordProperty property = this.getProperty(column);
+//        return property == null ? null : property.getOriginal();
+//    }
+//
+//    /**
+//     * 获取字段列表
+//     *
+//     * @return 字段列表
+//     */
+//    public Set<String> columns() {
+//        return this.properties.keySet();
+//    }
+//
+//    /**
+//     * 获取记录属性
+//     *
+//     * @param key 键
+//     * @return 属性
+//     */
+//    public DamengRecordProperty getProperty(String key) {
+//        return this.properties.get(key);
+//    }
 
     /**
      * 是否存在记录属性
@@ -274,51 +274,51 @@ public class DamengRecord extends DBObject implements DBRecord, Destroyable {
         return recordData;
     }
 
-    /**
-     * 获取变更后记录数据
-     *
-     * @return 结果
-     */
-    public DBRecordData getChangedRecordData() {
-        DBRecordData recordData = new DBRecordData();
-        for (String column : this.columns()) {
-            DamengRecordProperty property = this.getProperty(column);
-            if (property != null && property.isChanged()) {
-                recordData.put(property.getColumn(), property.get());
-            }
-        }
-        return recordData;
-    }
-
-    /**
-     * 获取原始记录数据
-     *
-     * @return 结果
-     */
-    public DBRecordData getOriginalRecordData() {
-        DBRecordData recordData = new DBRecordData();
-        for (String column : this.columns()) {
-            DamengRecordProperty property = this.getProperty(column);
-            if (property != null) {
-                Object val = property.getOriginal();
-                // if (val != null) {
-                recordData.put(property.getColumn(), val);
-                // }
-            }
-        }
-        return recordData;
-    }
-
-    /**
-     * 字段是否变更
-     *
-     * @param column 字段
-     * @return 结果
-     */
-    public boolean isColumnChanged(String column) {
-        DamengRecordProperty property = this.getProperty(column);
-        return property != null && property.isChanged();
-    }
+//    /**
+//     * 获取变更后记录数据
+//     *
+//     * @return 结果
+//     */
+//    public DBRecordData getChangedRecordData() {
+//        DBRecordData recordData = new DBRecordData();
+//        for (String column : this.columns()) {
+//            DamengRecordProperty property = this.getProperty(column);
+//            if (property != null && property.isChanged()) {
+//                recordData.put(property.getColumn(), property.get());
+//            }
+//        }
+//        return recordData;
+//    }
+//
+//    /**
+//     * 获取原始记录数据
+//     *
+//     * @return 结果
+//     */
+//    public DBRecordData getOriginalRecordData() {
+//        DBRecordData recordData = new DBRecordData();
+//        for (String column : this.columns()) {
+//            DamengRecordProperty property = this.getProperty(column);
+//            if (property != null) {
+//                Object val = property.getOriginal();
+//                // if (val != null) {
+//                recordData.put(property.getColumn(), val);
+//                // }
+//            }
+//        }
+//        return recordData;
+//    }
+//
+//    /**
+//     * 字段是否变更
+//     *
+//     * @param column 字段
+//     * @return 结果
+//     */
+//    public boolean isColumnChanged(String column) {
+//        DamengRecordProperty property = this.getProperty(column);
+//        return property != null && property.isChanged();
+//    }
 
     /**
      * 转换为映射

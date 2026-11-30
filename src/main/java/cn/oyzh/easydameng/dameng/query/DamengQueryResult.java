@@ -16,14 +16,13 @@ import java.util.List;
  */
 public abstract class DamengQueryResult extends DBQueryResult {
 
-    /**
-     * 字段列表
-     */
-    protected DamengColumns columns;
+    @Override
+    public DamengColumns getColumns() {
+        return (DamengColumns) super.getColumns();
+    }
 
-    /**
-     * 行列表
-     */
-    protected List<DamengRecord> records;
-
+    @Override
+    public List<DamengRecord> getRecords() {
+        return (List<DamengRecord>) super.getRecords();
+    }
 }

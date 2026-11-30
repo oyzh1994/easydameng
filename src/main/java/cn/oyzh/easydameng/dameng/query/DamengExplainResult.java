@@ -23,12 +23,12 @@ public class DamengExplainResult extends DamengQueryResult {
         this.records = new ArrayList<>();
         while (resultSet.next()) {
             int colIndex = 1;
-            DamengRecord record = new DamengRecord(this.columns, readonly);
-            for (DamengColumn dbColumn : this.columns) {
+            DamengRecord record = new DamengRecord(this.getColumns(), readonly);
+            for (DamengColumn dbColumn : this.getColumns()) {
                 Object data = resultSet.getObject(colIndex++);
                 record.putValue(dbColumn, data);
             }
-            this.records.add(record);
+            this.addRecord(record);
         }
     }
 
