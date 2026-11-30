@@ -7,8 +7,7 @@ import cn.oyzh.easydameng.dameng.column.DamengColumns;
 import cn.oyzh.easydameng.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easydameng.dameng.index.DamengIndex;
 import cn.oyzh.easydameng.dameng.trigger.DamengTrigger;
-import cn.oyzh.fx.db.DBObject;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 
 import java.util.List;
 

@@ -2,8 +2,8 @@ package cn.oyzh.easydameng.util;
 
 
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBColumnField;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnField;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 
 import java.util.List;
 import java.util.stream.Collectors;

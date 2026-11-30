@@ -16,7 +16,7 @@ import cn.oyzh.easydameng.terminal.DamengTerminalManager;
 import cn.oyzh.easydameng.terminal.DamengTerminalPane;
 import cn.oyzh.easydameng.util.DamengColumnUtil;
 import cn.oyzh.event.EventFactory;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBConditionManager;
 import cn.oyzh.fx.terminal.util.TerminalManager;

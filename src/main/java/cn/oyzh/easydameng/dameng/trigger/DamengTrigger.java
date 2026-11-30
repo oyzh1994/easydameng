@@ -1,7 +1,7 @@
 package cn.oyzh.easydameng.dameng.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBTrigger;
 
 /**

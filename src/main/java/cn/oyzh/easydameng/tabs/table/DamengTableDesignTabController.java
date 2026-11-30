@@ -22,7 +22,7 @@ import cn.oyzh.easydameng.fx.table.DamengTableSpaceComboBox;
 import cn.oyzh.easydameng.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easydameng.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easydameng.trees.schema.DamengSchemaTreeItem;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.editor.incubator.Editor;

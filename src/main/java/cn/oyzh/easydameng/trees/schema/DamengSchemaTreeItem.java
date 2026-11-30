@@ -45,7 +45,7 @@ import cn.oyzh.easydameng.trees.terminal.DamengTerminalTreeItem;
 import cn.oyzh.easydameng.trees.view.DamengViewTreeItem;
 import cn.oyzh.easydameng.trees.view.DamengViewsTreeItem;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;

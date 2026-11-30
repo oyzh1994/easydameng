@@ -1,21 +1,11 @@
 package cn.oyzh.easydameng.util;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easydameng.dameng.column.DamengColumn;
 import cn.oyzh.easydameng.dameng.column.DamengColumns;
 import cn.oyzh.easydameng.dameng.record.DamengRecord;
 import cn.oyzh.easydameng.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.fx.db.DBColumn;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBRecordData;
-import cn.oyzh.fx.db.util.DBUtil;
-
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
-import java.util.Map;
 
 /**
  * 达梦数据库工具类

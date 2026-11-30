@@ -3,7 +3,7 @@ package cn.oyzh.easydameng.dameng.check;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * 达梦检查约束对象
