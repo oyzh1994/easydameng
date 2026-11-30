@@ -6,7 +6,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easydameng.dameng.column.DamengColumn;
 import cn.oyzh.easydameng.dameng.column.DamengColumns;
 import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 
 import java.util.HashMap;
 import java.util.List;
@@ -19,7 +21,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2023/12/20
  */
-public class DamengRecord extends DBObject implements Destroyable {
+public class DamengRecord extends DBObject implements DBRecord, Destroyable {
 
     /**
      * 是否只读
@@ -347,6 +349,11 @@ public class DamengRecord extends DBObject implements Destroyable {
      */
     public void setEditable(boolean editable) {
         this.editable = editable;
+    }
+
+    @Override
+    public HashMap<String, ? extends DBRecordProperty> getProperties() {
+        return properties;
     }
 
     @Override

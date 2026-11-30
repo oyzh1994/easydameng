@@ -1,5 +1,7 @@
 package cn.oyzh.easydameng.terminal;
 
+import cn.oyzh.fx.db.terminal.DBTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
@@ -38,11 +40,11 @@ public class DamengTerminalCompleteHandler extends BaseTerminalCompleteHandler<D
      * @param name 命令名称
      * @return 命令处理器
      */
-    private DamengTerminalCommandHandler<TerminalCommand> newCommandHandler(String name) {
-        return new DamengTerminalCommandHandler<>() {
+    private DBTerminalCommandHandler<TerminalCommand> newCommandHandler(String name) {
+        return new DBTerminalCommandHandler<>() {
 
             @Override
-            public TerminalExecuteResult execute(TerminalCommand command, DamengTerminalPane terminal) {
+            public TerminalExecuteResult execute(TerminalCommand command, DBTerminalPane terminal) {
                 return terminal.eval(command.getCommand());
             }
 
