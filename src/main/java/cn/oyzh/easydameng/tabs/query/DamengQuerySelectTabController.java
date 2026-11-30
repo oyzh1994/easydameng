@@ -17,7 +17,7 @@ import cn.oyzh.easydameng.fx.DBStatusColumn;
 import cn.oyzh.easydameng.fx.record.DamengRecordColumn;
 import cn.oyzh.easydameng.fx.record.DamengRecordTableView;
 import cn.oyzh.easydameng.util.ShellDamengViewFactory;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.util.DBUtil;

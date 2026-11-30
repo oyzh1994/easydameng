@@ -16,7 +16,7 @@ import cn.oyzh.easydameng.popups.DamengPageSettingPopupController;
 import cn.oyzh.easydameng.popups.DamengViewRecordFilterPopupController;
 import cn.oyzh.easydameng.store.DamengSettingStore;
 import cn.oyzh.easydameng.trees.view.DamengViewTreeItem;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.util.DBUtil;

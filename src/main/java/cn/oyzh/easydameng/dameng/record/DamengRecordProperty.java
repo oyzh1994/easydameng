@@ -6,7 +6,7 @@ import cn.oyzh.easydameng.exception.DBException;
 import cn.oyzh.easydameng.util.DamengDataUtil;
 import cn.oyzh.easydameng.util.DamengNodeUtil;
 import cn.oyzh.easydameng.util.DamengRecordUtil;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;
