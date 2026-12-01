@@ -99,7 +99,7 @@ public class DamengRecord extends DBObject implements DBRecord, Destroyable {
      * @return 数据属性
      */
     public DamengRecordProperty putValue(String column, Object value) {
-        DamengRecordProperty property = this.getProperty(column);
+        DamengRecordProperty property = (DamengRecordProperty) this.getProperty(column);
         if (property == null) {
             property = this.putValue(new DamengColumn(column), value);
         } else {
@@ -116,7 +116,7 @@ public class DamengRecord extends DBObject implements DBRecord, Destroyable {
      * @return 数据属性
      */
     public DamengRecordProperty putValue(DamengColumn column, Object value) {
-        DamengRecordProperty property = this.getProperty(column.getName());
+        DamengRecordProperty property = (DamengRecordProperty) this.getProperty(column.getName());
         if (property == null) {
             property = new DamengRecordProperty(this, column, value, this.readonly);
             property.changedProperty().addListener((observable, oldValue, newValue) -> this.updateStatus());
@@ -198,27 +198,6 @@ public class DamengRecord extends DBObject implements DBRecord, Destroyable {
         }
     }
 
-    @Override
-    public boolean isChanged() {
-        if (super.isChanged()) {
-            return true;
-        }
-        for (DamengRecordProperty property : this.properties.values()) {
-            if (property.isChanged()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-//    @Override
-//    public void clearStatus() {
-//        for (DamengRecordProperty property : this.properties.values()) {
-//            property.setChanged(false);
-//            property.updateOriginal();
-//        }
-//        super.clearStatus();
-//    }
 
     /**
      * 抛弃变更
@@ -256,7 +235,7 @@ public class DamengRecord extends DBObject implements DBRecord, Destroyable {
     public DBRecordData getRecordData() {
         DBRecordData recordData = new DBRecordData();
         for (String column : this.columns()) {
-            DamengRecordProperty property = this.getProperty(column);
+            DamengRecordProperty property = (DamengRecordProperty) this.getProperty(column);
             if (property == null) {
                 continue;
             }

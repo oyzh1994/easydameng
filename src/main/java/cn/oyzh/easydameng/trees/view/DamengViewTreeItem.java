@@ -105,7 +105,7 @@ public class DamengViewTreeItem extends DBTreeItem<DamengViewTreeItemValue> {
      */
     public DamengColumns viewColumns() {
         this.value.setColumns(new DamengColumns(this.columns()));
-        return this.value.getColumns();
+        return (DamengColumns) this.value.getColumns();
     }
 
     @Override
@@ -128,12 +128,12 @@ public class DamengViewTreeItem extends DBTreeItem<DamengViewTreeItemValue> {
     /**
      * 查看视图信息
      */
-     private void viewInfo() {
-//         StageAdapter fxView = StageManager.parseStage(DamengViewInfoController.class, this.getWindow());
-//         fxView.setProp("item", this);
-//         fxView.display();
-         ShellDamengViewFactory.viewInfo(this);
-     }
+    private void viewInfo() {
+        //         StageAdapter fxView = StageManager.parseStage(DamengViewInfoController.class, this.getWindow());
+        //         fxView.setProp("item", this);
+        //         fxView.display();
+        ShellDamengViewFactory.viewInfo(this);
+    }
 
     /**
      * 设计视图
@@ -222,7 +222,8 @@ public class DamengViewTreeItem extends DBTreeItem<DamengViewTreeItemValue> {
         }
         DamengColumn dbColumn = null;
         if (this.value.columns() != null) {
-            for (DamengColumn column : this.value.columns()) {
+            DamengColumns columns = (DamengColumns) this.value.getColumns();
+            for (DamengColumn column : columns) {
                 if (column.isAutoIncrement()) {
                     dbColumn = column;
                     break;

@@ -19,16 +19,6 @@ import java.util.List;
 public class DamengForeignKey extends DBObject implements DBForeignKey, ObjectCopier<DamengForeignKey> {
 
     /**
-     * 外键名称
-     */
-    private String name;
-
-    /**
-     * 外键字段列表
-     */
-    private List<String> columns;
-
-    /**
      * 引用库名称
      */
     private SimpleStringProperty primaryKeyDatabaseProperty;
@@ -42,25 +32,6 @@ public class DamengForeignKey extends DBObject implements DBForeignKey, ObjectCo
      * 引用字段列表
      */
     private List<String> primaryKeyColumns;
-
-    /**
-     * 外键删除策略
-     */
-    private String deletePolicy;
-
-    /**
-     * 外键更新策略
-     */
-    private String updatePolicy;
-
-    /**
-     * 获取原始名称
-     *
-     * @return 原始名称
-     */
-    public String originalName() {
-        return (String) super.getOriginalData("name");
-    }
 
     /**
      * 获取引用库名称属性
@@ -84,68 +55,6 @@ public class DamengForeignKey extends DBObject implements DBForeignKey, ObjectCo
             this.primaryKeyTableProperty = new SimpleStringProperty();
         }
         return this.primaryKeyTableProperty;
-    }
-
-    /**
-     * 设置外键删除策略
-     *
-     * @param deletePolicy 外键删除策略
-     */
-    public void setDeletePolicy(String deletePolicy) {
-        this.deletePolicy = deletePolicy;
-        super.putOriginalData("deletePolicy", deletePolicy);
-    }
-
-    /**
-     * 设置外键更新策略
-     *
-     * @param updatePolicy 外键更新策略
-     */
-    public void setUpdatePolicy(String updatePolicy) {
-        this.updatePolicy = updatePolicy;
-        super.putOriginalData("updatePolicy", updatePolicy);
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    @Override
-    public void setColumns(List<String> columns) {
-        this.columns = columns;
-        super.putOriginalData("columns", columns);
-    }
-
-    @Override
-    public String getReferencedDatabase() {
-        return this.getPrimaryKeyDatabase();
-    }
-
-    @Override
-    public void setReferencedDatabase(String referencedDatabase) {
-        this.setPrimaryKeyDatabase(referencedDatabase);
-    }
-
-    @Override
-    public String getReferencedTable() {
-        return this.getPrimaryKeyTable();
-    }
-
-    @Override
-    public void setReferencedTable(String referencedTable) {
-        this.setPrimaryKeyTable(referencedTable);
-    }
-
-    @Override
-    public List<String> getReferencedColumns() {
-        return this.getPrimaryKeyColumns();
-    }
-
-    @Override
-    public void setReferencedColumns(List<String> referencedColumns) {
-        this.setPrimaryKeyColumns(referencedColumns);
     }
 
     /**
@@ -218,47 +127,11 @@ public class DamengForeignKey extends DBObject implements DBForeignKey, ObjectCo
     @Override
     public void copy(DamengForeignKey t1) {
         if (t1 != null) {
-            this.name = t1.name;
-            this.columns = t1.columns;
-            this.deletePolicy = t1.deletePolicy;
-            this.updatePolicy = t1.updatePolicy;
+            this.copyForeignKey(t1);
             this.primaryKeyColumns = t1.primaryKeyColumns;
             this.setPrimaryKeyTable(t1.getPrimaryKeyTable());
             this.setPrimaryKeyDatabase(t1.getPrimaryKeyDatabase());
         }
-    }
-
-    @Override
-    public boolean isInvalid() {
-        return DBForeignKey.super.isInvalid() || CollectionUtil.isEmpty(this.primaryKeyColumns) || CollectionUtil.isEmpty(this.columns)
-                || StringUtil.isBlank(this.getPrimaryKeyTable()) || StringUtil.isBlank(this.getPrimaryKeyDatabase());
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public List<String> getColumns() {
-        if (this.columns == null) {
-            this.columns = new ArrayList<>();
-        }
-        return columns;
-    }
-
-    /**
-     * 获取外键删除策略
-     */
-    public String getDeletePolicy() {
-        return deletePolicy;
-    }
-
-    /**
-     * 获取外键更新策略
-     */
-    public String getUpdatePolicy() {
-        return updatePolicy;
     }
 
     /**

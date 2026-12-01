@@ -28,20 +28,6 @@ import java.util.List;
 public class DamengForeignKeyControl extends DamengForeignKey {
 
     /**
-     * 库名称
-     */
-    private String schema;
-
-    /**
-     * 设置库名称
-     *
-     * @param schema 库名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-    }
-
-    /**
      * 数据库客户端
      */
     private ShellDamengClient dbClient;
@@ -257,6 +243,6 @@ public class DamengForeignKeyControl extends DamengForeignKey {
 
     @Override
     public String getPrimaryKeyDatabase() {
-        return super.getPrimaryKeyDatabase() == null ? this.schema : super.getPrimaryKeyDatabase();
+        return super.getPrimaryKeyDatabase() == null ? this.getSchema() : super.getPrimaryKeyDatabase();
     }
 }

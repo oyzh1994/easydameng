@@ -2,6 +2,7 @@ package cn.oyzh.easydameng.dameng.schema;
 
 
 import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * 达梦模式（库）
@@ -9,20 +10,6 @@ import cn.oyzh.fx.db.DBSchema;
  * @author oyzh
  * @since 2024/1/30
  */
-public class DamengSchema implements DBSchema {
+public class DamengSchema extends DBObject implements DBSchema {
 
-    /**
-     * 模式名称
-     */
-    private String name;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
 }
