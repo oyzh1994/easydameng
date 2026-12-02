@@ -3425,16 +3425,6 @@ public class ShellDamengClient implements DBClient {
     }
 
     /**
-     * 查询客户端字符集
-     *
-     * @return 字符集
-     */
-    public String selectClientCharacter() {
-        // 达梦客户端字符集，返回默认值
-        return "UTF-8";
-    }
-
-    /**
      * 是否存在自增列
      *
      * @param schema    库名称或者模式名称
