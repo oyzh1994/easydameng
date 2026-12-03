@@ -101,13 +101,13 @@ public class ShellDamengDataTransportController extends StageController {
     private DBInfoComboBox targetInfo;
 
     /**
-     * 来源库组件
+     * 来源模式组件
      */
     @FXML
     private DBSchemaComboBox sourceDatabase;
 
     /**
-     * 目标库组件
+     * 目标模式组件
      */
     @FXML
     private DBSchemaComboBox targetDatabase;
@@ -288,10 +288,10 @@ public class ShellDamengDataTransportController extends StageController {
         this.transportHandler.setSourceClient(this.sourceClient);
         // 目标客户端
         this.transportHandler.setTargetClient(this.targetClient);
-        // 来源库
-        this.transportHandler.setSourceDatabase(this.sourceDatabase.getSelectedItem());
-        // 目标库
-        this.transportHandler.setTargetDatabase(this.targetDatabase.getSelectedItem());
+        // 来源模式
+        this.transportHandler.setSourceSchema(this.sourceDatabase.getSelectedItem());
+        // 目标模式
+        this.transportHandler.setTargetSchema(this.targetDatabase.getSelectedItem());
         // 视图
         this.transportHandler.setViews(this.viewList.getSelectedObjects());
         // 表

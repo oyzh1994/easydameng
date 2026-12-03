@@ -112,26 +112,26 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
         this.checkInterrupt();
         // 删除表
         String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(tableName, DBDialect.DAMENG) + ";";
-        this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+        this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
         this.message("Drop Table " + tableName);
         this.processedIncr();
 
         // 创建表
-        String createTable = this.sourceClient.showCreateTable(this.sourceDatabase, tableName);
+        String createTable = this.sourceClient.showCreateTable(this.sourceSchema, tableName);
         // TODO: 去除特定架构
         createTable = createTable.replaceAll("CREATE\\s+TABLE\\s+\"[^\"]+\"\\.", "CREATE TABLE ");
-        this.targetClient.executeSqlSimple(this.targetDatabase, createTable);
+        this.targetClient.executeSqlSimple(this.targetSchema, createTable);
         this.message("Create Table " + tableName);
         this.processedIncr();
 
         // 传输表
         this.message("Transport Table " + tableName + " Starting");
-        List<DamengColumn> columns = this.sourceClient.selectColumns(new DamengSelectColumnParam(this.sourceDatabase, tableName));
+        List<DamengColumn> columns = this.sourceClient.selectColumns(new DamengSelectColumnParam(this.sourceSchema, tableName));
         DamengColumns dbColumns = new DamengColumns(columns);
         if (dbColumns.hasAutoIncrement()) {
             try {
                 String line0 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
-                this.targetClient.executeSqlSimple(this.targetDatabase, line0);
+                this.targetClient.executeSqlSimple(this.targetSchema, line0);
             } catch (Exception ex) {
                 if (!DamengHelper.isIdentityError(ex)) {
                     ex.printStackTrace();
@@ -145,7 +145,7 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
             param.setStart(start);
             param.setReadonly(true);
             param.setTableName(tableName);
-            param.setSchema(this.sourceDatabase);
+            param.setSchema(this.sourceSchema);
             param.setLimit((long) this.selectLimit);
             List<DamengRecord> records = this.sourceClient.selectRecords(param);
             if (CollectionUtil.isEmpty(records)) {
@@ -160,7 +160,7 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
         if (dbColumns.hasAutoIncrement()) {
             try {
                 String line1 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " OFF;";
-                this.targetClient.executeSqlSimple(this.targetDatabase, line1);
+                this.targetClient.executeSqlSimple(this.targetSchema, line1);
             } catch (Exception ex) {
                 if (!DamengHelper.isIdentityError(ex)) {
                     ex.printStackTrace();
@@ -180,13 +180,13 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
         this.checkInterrupt();
         // 删除视图
         String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(viewName, DBDialect.DAMENG) + ";";
-        this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+        this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
         this.message("Drop View " + viewName);
         this.processedIncr();
 
         // 创建视图
-        String createView = this.sourceClient.showCreateView(this.sourceDatabase, viewName);
-        this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+        String createView = this.sourceClient.showCreateView(this.sourceSchema, viewName);
+        this.targetClient.executeSqlSimple(this.targetSchema, createView);
         this.message("Create View " + viewName);
         this.processedIncr();
     }
@@ -201,13 +201,13 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
         this.checkInterrupt();
         // 删除函数
         String dropTable = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(functionName, DBDialect.DAMENG) + ";";
-        this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+        this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
         this.message("Drop Function " + functionName);
         this.processedIncr();
 
         // 创建函数
-        String createView = this.sourceClient.showCreateFunction(this.sourceDatabase, functionName);
-        this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+        String createView = this.sourceClient.showCreateFunction(this.sourceSchema, functionName);
+        this.targetClient.executeSqlSimple(this.targetSchema, createView);
         this.message("Create Function " + functionName);
         this.processedIncr();
     }
@@ -222,13 +222,13 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
         this.checkInterrupt();
         // 删除过程
         String dropTable = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedureName, DBDialect.DAMENG) + ";";
-        this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+        this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
         this.message("Drop Procedure " + procedureName);
         this.processedIncr();
 
         // 创建过程
-        String createView = this.sourceClient.showCreateProcedure(this.sourceDatabase, procedureName);
-        this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+        String createView = this.sourceClient.showCreateProcedure(this.sourceSchema, procedureName);
+        this.targetClient.executeSqlSimple(this.targetSchema, createView);
         this.message("Create Procedure " + procedureName);
         this.processedIncr();
     }
@@ -243,13 +243,13 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
         this.checkInterrupt();
         // 删除触发器
         String dropTable = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.DAMENG) + ";";
-        this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+        this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
         this.message("Drop Trigger " + triggerName);
         this.processedIncr();
 
         // 创建触发器
-        String createView = this.sourceClient.showCreateTrigger(this.sourceDatabase, triggerName);
-        this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+        String createView = this.sourceClient.showCreateTrigger(this.sourceSchema, triggerName);
+        this.targetClient.executeSqlSimple(this.targetSchema, createView);
         this.message("Create Trigger " + triggerName);
         this.processedIncr();
     }
@@ -257,7 +257,7 @@ public class DamengDataTransportHandler extends DBDataTransportHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
         try {
-            int result = this.targetClient.insertBatch(this.targetDatabase, list, parallel);
+            int result = this.targetClient.insertBatch(this.targetSchema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

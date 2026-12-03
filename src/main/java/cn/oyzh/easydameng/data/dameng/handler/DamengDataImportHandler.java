@@ -1,5 +1,6 @@
 package cn.oyzh.easydameng.data.dameng.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -50,10 +51,11 @@ public class DamengDataImportHandler extends DBDataImportHandler<String> {
      * 构造数据导入处理器
      *
      * @param dbClient db客户端
-     * @param name     模式
+     * @param schema   模式
      */
-    public DamengDataImportHandler(ShellDamengClient dbClient, String name) {
-        super(name);
+    public DamengDataImportHandler(ShellDamengClient dbClient, String schema) {
+        super(DBDialect.DAMENG);
+        this.schema = schema;
         this.dbClient = dbClient;
         this.config = new DamengDataImportConfig();
     }
@@ -83,11 +85,11 @@ public class DamengDataImportHandler extends DBDataImportHandler<String> {
         this.message("Importing Records of Table " + tableName);
         // 复制模式
         if (this.config.isCopyMode()) {
-            this.dbClient.clearTable(this.name, tableName);
+            this.dbClient.clearTable(this.schema, tableName);
         }
         try (DamengTypeFileReader reader = this.initReader(file.getFile())) {
             // 获取数据库表字段
-            DamengColumns dbColumns = new DamengColumns(this.dbClient.selectColumns(new DamengSelectColumnParam(this.name, tableName)));
+            DamengColumns dbColumns = new DamengColumns(this.dbClient.selectColumns(new DamengSelectColumnParam(this.schema, tableName)));
             if (!dbColumns.isEmpty()) {
                 while (true) {
                     this.checkInterrupt();
@@ -197,7 +199,7 @@ public class DamengDataImportHandler extends DBDataImportHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.name, list, parallel);
+            int result = this.dbClient.insertBatch(this.getSchema(), list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

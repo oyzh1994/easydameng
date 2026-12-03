@@ -41,10 +41,11 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
      * 构造数据转储处理器
      *
      * @param dbClient db客户端
-     * @param dbName   库名称
+     * @param schema   库名称
      */
-    public DamengDataDumpHandler(ShellDamengClient dbClient, String dbName) {
-        super(dbName, DBDialect.DAMENG);
+    public DamengDataDumpHandler(ShellDamengClient dbClient, String schema) {
+        super(DBDialect.DAMENG);
+        this.schema = schema;
         this.dbClient = dbClient;
     }
 
@@ -63,7 +64,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
                 this.dumpProcedure();
                 this.dumpTrigger();
             } else if (this.dumpType == 2) {
-                DamengTable table = this.dbClient.selectTable(this.dbName, this.tableName);
+                DamengTable table = this.dbClient.selectTable(this.schema, this.tableName);
                 this.dumpTable(table);
                 this.processedIncr();
             }
@@ -91,7 +92,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getDbConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Schema : " + this.schema;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.dialect().name();
         header += "\n";
@@ -121,7 +122,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
     protected void dumpTable() throws InterruptedException, IOException {
         DamengSelectTableParam selectTableParam = new DamengSelectTableParam();
         selectTableParam.setFull(true);
-        selectTableParam.setSchema(this.dbName);
+        selectTableParam.setSchema(this.schema);
         List<DamengTable> tables = this.dbClient.selectTables(selectTableParam);
         if (CollectionUtil.isNotEmpty(tables)) {
             for (DamengTable table : tables) {
@@ -154,7 +155,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new DamengSelectColumnParam(this.dbName, table.getName())));
+        DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new DamengSelectColumnParam(this.schema, table.getName())));
         // 设置字段注释
         for (DamengColumn column : columns) {
             String tableComment = """
@@ -211,7 +212,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
             param.setStart(start);
             param.setReadonly(true);
             param.setColumns(columns);
-            param.setSchema(this.dbName);
+            param.setSchema(this.schema);
             param.setTableName(tableName);
             param.setLimit((long) this.queryLimit);
             List<DamengRecord> records = this.dbClient.selectRecords(param);
@@ -240,7 +241,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<DamengView> views = this.dbClient.selectViews(this.dbName);
+        List<DamengView> views = this.dbClient.selectViews(this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (DamengView view : views) {
                 this.checkInterrupt();
@@ -250,7 +251,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
                 String line2 = "-- View structure for " + view.getName();
                 String line3 = "-- ----------------------------";
                 String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getName(), DBDialect.DAMENG) + ";";
-                String createDefinition = this.dbClient.showCreateView(this.dbName, view.getName());
+                String createDefinition = this.dbClient.showCreateView(this.schema, view.getName());
                 if (!createDefinition.endsWith(";")) {
                     createDefinition += ";";
                 }
@@ -266,7 +267,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<DamengFunction> functions = this.dbClient.selectFunctions(this.dbName);
+        List<DamengFunction> functions = this.dbClient.selectFunctions(this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (DamengFunction function : functions) {
                 this.checkInterrupt();
@@ -279,7 +280,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
                 String line4 = "delimiter ;;";
                 String line5 = ";;";
                 String line6 = "delimiter ;";
-                String createDefinition = this.dbClient.showCreateFunction(this.dbName, function.getName());
+                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                 this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, line4, createDefinition, line5, line6));
                 this.processedIncr();
             }
@@ -292,7 +293,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<DamengProcedure> procedures = this.dbClient.selectProcedures(this.dbName);
+        List<DamengProcedure> procedures = this.dbClient.selectProcedures(this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (DamengProcedure procedure : procedures) {
                 this.checkInterrupt();
@@ -305,7 +306,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
                 String line4 = "delimiter ;;";
                 String line5 = ";;";
                 String line6 = "delimiter ;";
-                String createDefinition = this.dbClient.showCreateProcedure(this.dbName, procedure.getName());
+                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
                 this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropProcedure, line4, createDefinition, line5, line6));
                 this.processedIncr();
             }
@@ -318,7 +319,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<DamengTrigger> triggers = this.dbClient.selectTriggers(this.dbName);
+        List<DamengTrigger> triggers = this.dbClient.selectTriggers(this.schema);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (DamengTrigger trigger : triggers) {
                 this.message("Dumping Trigger " + trigger.getName());
@@ -330,7 +331,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
                 String line4 = "delimiter ;;";
                 String line5 = ";;";
                 String line6 = "delimiter ;";
-                String createDefinition = this.dbClient.showCreateTrigger(this.dbName, trigger.getName());
+                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
                 this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTrigger, line4, createDefinition, line5, line6));
                 this.processedIncr();
             }
@@ -338,7 +339,7 @@ public class DamengDataDumpHandler extends DBDataDumpHandler {
     }
 
     // protected void dumpEvent() throws Exception {
-    //     List<DamengEvent> events = this.dbClient.events(this.dbName);
+    //     List<DamengEvent> events = this.dbClient.events(this.schema);
     //     if (CollectionUtil.isNotEmpty(events)) {
     //         for (DamengEvent event : events) {
     //             this.message("Dumping Event " + event.getName());
