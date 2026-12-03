@@ -3,7 +3,7 @@ package cn.oyzh.easydameng.dameng;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import dm.jdbc.driver.Configuration;
 
 import java.sql.Connection;
