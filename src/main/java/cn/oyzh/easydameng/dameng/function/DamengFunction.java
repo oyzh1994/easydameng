@@ -3,6 +3,7 @@ package cn.oyzh.easydameng.dameng.function;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easydameng.dameng.routine.DamengRoutineParam;
 import cn.oyzh.easydameng.dameng.routine.DamengRoutineSchema;
+import cn.oyzh.fx.db.DBFunction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.List;
  * @author oyzh
  * @since 2024/06/29
  */
-public class DamengFunction extends DamengRoutineSchema implements ObjectCopier<DamengFunction> {
+public class DamengFunction extends DamengRoutineSchema implements DBFunction, ObjectCopier<DamengFunction> {
 
     /**
      * 返回参数
@@ -45,8 +46,8 @@ public class DamengFunction extends DamengRoutineSchema implements ObjectCopier<
     @Override
     public void copy(DamengFunction function) {
         this.setParams(function.getParams());
-//        this.setComment(function.getComment());
-//        this.setDefiner(function.getDefiner());
+        //        this.setComment(function.getComment());
+        //        this.setDefiner(function.getDefiner());
         this.setDefinition(function.getDefinition());
         this.setReturnParam(function.getReturnParam());
         this.setSecurityType(function.getSecurityType());

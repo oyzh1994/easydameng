@@ -52,11 +52,27 @@ import cn.oyzh.easydameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easydameng.procedure.DamengProcedure;
 import cn.oyzh.easydameng.procedure.DamengSelectProcedureParam;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -523,109 +539,109 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
-    /**
-     * 查询触发器列表
-     *
-     * @param schema 库名称或者模式名称
-     * @return 触发器列表
-     */
-    public List<DamengTrigger> selectTriggers(String schema) {
-        try {
-            String sql = """
-                        SELECT
-                            a.TRIGGER_NAME, a.TRIGGERING_EVENT AS EVENT_MANIPULATION, a.TRIGGERING_TYPE AS TRIGGER_TYPE, a.TABLE_NAME AS EVENT_OBJECT_TABLE , dt.TRIGGER_BODY ACTION_STATEMENT    
-                        FROM
-                            ALL_TRIGGERS a
-                        LEFT JOIN 
-                            DBA_TRIGGERS dt
-                        ON 
-                            dt.OWNER = a.OWNER
-                        AND 
-                            dt.TABLE_NAME = a.TABLE_NAME
-                        AND
-                            dt.TRIGGER_NAME = a.TRIGGER_NAME
-                        WHERE
-                            a.OWNER = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connManager.connection(schema).prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            List<DamengTrigger> list = new ArrayList<>();
-            while (resultSet.next()) {
-                DamengTrigger trigger = new DamengTrigger();
-                String name = resultSet.getString("TRIGGER_NAME");
-                String type = resultSet.getString("TRIGGER_TYPE");
-                String definition = resultSet.getString("ACTION_STATEMENT");
-                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
-                String manipulation = resultSet.getString("EVENT_MANIPULATION");
-                trigger.setName(name);
-                trigger.setTableName(tableName);
-                trigger.setDefinition(DamengHelper.fixTiggerDefinition(definition));
-                trigger.setPolicy(type.contains("BEFORE") ? "BEFORE" : "AFTER", manipulation);
-                list.add(trigger);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return list;
-        } catch (Exception ex) {
-            throw new DBException(ex);
-        }
-    }
+//    /**
+//     * 查询触发器列表
+//     *
+//     * @param schema 库名称或者模式名称
+//     * @return 触发器列表
+//     */
+//    public List<DamengTrigger> selectTriggers(String schema) {
+//        try {
+//            String sql = """
+//                        SELECT
+//                            a.TRIGGER_NAME, a.TRIGGERING_EVENT AS EVENT_MANIPULATION, a.TRIGGERING_TYPE AS TRIGGER_TYPE, a.TABLE_NAME AS EVENT_OBJECT_TABLE , dt.TRIGGER_BODY ACTION_STATEMENT
+//                        FROM
+//                            ALL_TRIGGERS a
+//                        LEFT JOIN
+//                            DBA_TRIGGERS dt
+//                        ON
+//                            dt.OWNER = a.OWNER
+//                        AND
+//                            dt.TABLE_NAME = a.TABLE_NAME
+//                        AND
+//                            dt.TRIGGER_NAME = a.TRIGGER_NAME
+//                        WHERE
+//                            a.OWNER = ?
+//                    """;
+//            this.printSql(sql);
+//            PreparedStatement statement = this.connManager.connection(schema).prepareStatement(sql);
+//            statement.setString(1, schema);
+//            ResultSet resultSet = statement.executeQuery();
+//            List<DamengTrigger> list = new ArrayList<>();
+//            while (resultSet.next()) {
+//                DamengTrigger trigger = new DamengTrigger();
+//                String name = resultSet.getString("TRIGGER_NAME");
+//                String type = resultSet.getString("TRIGGER_TYPE");
+//                String definition = resultSet.getString("ACTION_STATEMENT");
+//                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
+//                String manipulation = resultSet.getString("EVENT_MANIPULATION");
+//                trigger.setName(name);
+//                trigger.setTableName(tableName);
+//                trigger.setDefinition(DamengHelper.fixTiggerDefinition(definition));
+//                trigger.setPolicy(type.contains("BEFORE") ? "BEFORE" : "AFTER", manipulation);
+//                list.add(trigger);
+//            }
+//            IOUtil.close(resultSet);
+//            IOUtil.close(statement);
+//            return list;
+//        } catch (Exception ex) {
+//            throw new DBException(ex);
+//        }
+//    }
 
-    /**
-     * 查询指定表的触发器列表
-     *
-     * @param schema    库名称或者模式名称
-     * @param tableName 表名称
-     * @return 触发器集合
-     */
-    public DBObjects<DamengTrigger> selectTriggers(String schema, String tableName) {
-        try {
-            String sql = """
-                        SELECT
-                            a.TRIGGER_NAME, a.TRIGGERING_EVENT AS EVENT_MANIPULATION, a.TRIGGERING_TYPE AS TRIGGER_TYPE, a.TABLE_NAME AS EVENT_OBJECT_TABLE , dt.TRIGGER_BODY ACTION_STATEMENT    
-                        FROM
-                            ALL_TRIGGERS a
-                        LEFT JOIN 
-                            DBA_TRIGGERS dt
-                        ON 
-                            dt.OWNER = a.OWNER
-                        AND 
-                            dt.TABLE_NAME = a.TABLE_NAME
-                        AND
-                            dt.TRIGGER_NAME = a.TRIGGER_NAME
-                        WHERE
-                            a.OWNER = ?
-                        AND
-                            a.TABLE_NAME = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connManager.connection(schema).prepareStatement(sql);
-            statement.setString(1, schema);
-            statement.setString(2, tableName);
-            ResultSet resultSet = statement.executeQuery();
-            DBObjects<DamengTrigger> list = new DBObjects<DamengTrigger>();
-            while (resultSet.next()) {
-                DamengTrigger trigger = new DamengTrigger();
-                String name = resultSet.getString("TRIGGER_NAME");
-                String type = resultSet.getString("TRIGGER_TYPE");
-                String definition = resultSet.getString("ACTION_STATEMENT");
-                String manipulation = resultSet.getString("EVENT_MANIPULATION");
-                trigger.setName(name);
-                trigger.setTableName(tableName);
-                trigger.setDefinition(DamengHelper.fixTiggerDefinition(definition));
-                trigger.setPolicy(type.contains("BEFORE") ? "BEFORE" : "AFTER", manipulation);
-                list.add(trigger);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return list;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new DBException(ex);
-        }
-    }
+//    /**
+//     * 查询指定表的触发器列表
+//     *
+//     * @param schema    库名称或者模式名称
+//     * @param tableName 表名称
+//     * @return 触发器集合
+//     */
+//    public DBObjects<DamengTrigger> selectTriggers(String schema, String tableName) {
+//        try {
+//            String sql = """
+//                        SELECT
+//                            a.TRIGGER_NAME, a.TRIGGERING_EVENT AS EVENT_MANIPULATION, a.TRIGGERING_TYPE AS TRIGGER_TYPE, a.TABLE_NAME AS EVENT_OBJECT_TABLE , dt.TRIGGER_BODY ACTION_STATEMENT
+//                        FROM
+//                            ALL_TRIGGERS a
+//                        LEFT JOIN
+//                            DBA_TRIGGERS dt
+//                        ON
+//                            dt.OWNER = a.OWNER
+//                        AND
+//                            dt.TABLE_NAME = a.TABLE_NAME
+//                        AND
+//                            dt.TRIGGER_NAME = a.TRIGGER_NAME
+//                        WHERE
+//                            a.OWNER = ?
+//                        AND
+//                            a.TABLE_NAME = ?
+//                    """;
+//            this.printSql(sql);
+//            PreparedStatement statement = this.connManager.connection(schema).prepareStatement(sql);
+//            statement.setString(1, schema);
+//            statement.setString(2, tableName);
+//            ResultSet resultSet = statement.executeQuery();
+//            DBObjects<DamengTrigger> list = new DBObjects<DamengTrigger>();
+//            while (resultSet.next()) {
+//                DamengTrigger trigger = new DamengTrigger();
+//                String name = resultSet.getString("TRIGGER_NAME");
+//                String type = resultSet.getString("TRIGGER_TYPE");
+//                String definition = resultSet.getString("ACTION_STATEMENT");
+//                String manipulation = resultSet.getString("EVENT_MANIPULATION");
+//                trigger.setName(name);
+//                trigger.setTableName(tableName);
+//                trigger.setDefinition(DamengHelper.fixTiggerDefinition(definition));
+//                trigger.setPolicy(type.contains("BEFORE") ? "BEFORE" : "AFTER", manipulation);
+//                list.add(trigger);
+//            }
+//            IOUtil.close(resultSet);
+//            IOUtil.close(statement);
+//            return list;
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            throw new DBException(ex);
+//        }
+//    }
 
     //    public String getTriggerDefinition(String dbName, String triggerName) {
     //        try {
@@ -887,35 +903,60 @@ public class ShellDamengClient implements DBClient {
         return newId;
     }
 
+    @Override
+    public List<? extends DBRecord> selectRecords(ShellRecordSelectParam<?, ?> param) {
+        return List.of();
+    }
+
+    @Override
+    public long selectRecordCount(ShellRecordSelectParam<?, ?> param) {
+        return 0;
+    }
+
+    @Override
+    public int insertRecord(ShellRecordInsertParam<?> param) {
+        return 0;
+    }
+
+    @Override
+    public int deleteRecord(ShellRecordDeleteParam<?> param) {
+        return 0;
+    }
+
+    @Override
+    public int updateRecord(ShellRecordUpdateParam<?> param) {
+        return 0;
+    }
+
     //    public boolean isSupportEventFeature() {
     //        return this.isSupportFeature(DBFeature.EVENT);
     //    }
 
-    /**
-     * 查询表列表（含完整定义）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 表列表
-     */
-    public List<DamengTable> selectTables(String schema) {
-        DamengSelectTableParam param = new DamengSelectTableParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
+//    /**
+//     * 查询表列表（含完整定义）
+//     *
+//     * @param schema 库名称或者模式名称
+//     * @return 表列表
+//     */
+//    public List<DamengTable> selectTables(String schema) {
+//        DamengSelectTableParam param = new DamengSelectTableParam();
+//        param.setFull(true);
+//        param.setSchema(schema);
+//        return this.selectTables(param);
+//    }
 
-    /**
-     * 查询表列表（不含完整定义）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 表列表
-     */
-    public List<DamengTable> selectTablesSimple(String schema) {
-        DamengSelectTableParam param = new DamengSelectTableParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
+//    /**
+//     * 查询表列表（不含完整定义）
+//     *
+//     * @param schema 库名称或者模式名称
+//     * @return 表列表
+//     */
+//    public List<DamengTable> selectTablesSimple(String schema) {
+//        DamengSelectTableParam param = new DamengSelectTableParam();
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        return this.selectTables(param);
+//    }
 
     /**
      * 查询表列表
@@ -1406,119 +1447,149 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
-    /**
-     * 查询视图的创建语句
-     *
-     * @param schema   库名称或者模式名称
-     * @param viewName 视图名称
-     * @return 创建语句
-     */
-    public String showCreateView(String schema, String viewName) {
-        try {
-            Connection connection = this.connManager.connection(schema);
-            //            String sql = "SELECT TEXT FROM USER_VIEWS WHERE VIEW_NAME = ?";
-            String sql = "SELECT DBMS_METADATA.GET_DDL('VIEW', ?) FROM DUAL";
-            this.printSql(sql);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, viewName);
-            ResultSet resultSet = stmt.executeQuery();
-            String createDefinition = "";
-            if (resultSet.next()) {
-                //                createDefinition = "CREATE OR REPLACE VIEW " + viewName + " AS\n" + resultSet.getString(1);
-                createDefinition = resultSet.getString(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new DBException(ex);
-        }
+    @Override
+    public <T extends DBView> List<T> selectViews(ShellViewSelectParam param) {
+        return List.of();
     }
 
-    /**
-     * 查询函数的创建语句
-     *
-     * @param schema       库名称或者模式名称
-     * @param functionName 函数名称
-     * @return 创建语句
-     */
-    public String showCreateFunction(String schema, String functionName) {
-        try {
-            Connection connection = this.connManager.connection(schema);
-            String sql = "SELECT DBMS_METADATA.GET_DDL('FUNCTION', ?) FROM DUAL";
-            this.printSql(sql);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, functionName);
-            ResultSet resultSet = stmt.executeQuery();
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new DBException(ex);
-        }
+    @Override
+    public <T extends DBView> T selectView(ShellViewSelectParam param) {
+        return null;
     }
 
-    /**
-     * 查询过程的创建语句
-     *
-     * @param schema        库名称或者模式名称
-     * @param procedureName 过程名称
-     * @return 创建语句
-     */
-    public String showCreateProcedure(String schema, String procedureName) {
-        try {
-            Connection connection = this.connManager.connection(schema);
-            String sql = "SELECT DBMS_METADATA.GET_DDL('PROCEDURE', ?) FROM DUAL";
-            this.printSql(sql);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, procedureName);
-            ResultSet resultSet = stmt.executeQuery();
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new DBException(ex);
-        }
+//    /**
+//     * 查询视图的创建语句
+//     *
+//     * @param schema   库名称或者模式名称
+//     * @param viewName 视图名称
+//     * @return 创建语句
+//     */
+//    public String showCreateView(String schema, String viewName) {
+//        try {
+//            Connection connection = this.connManager.connection(schema);
+//            //            String sql = "SELECT TEXT FROM USER_VIEWS WHERE VIEW_NAME = ?";
+//            String sql = "SELECT DBMS_METADATA.GET_DDL('VIEW', ?) FROM DUAL";
+//            this.printSql(sql);
+//            PreparedStatement stmt = connection.prepareStatement(sql);
+//            stmt.setString(1, viewName);
+//            ResultSet resultSet = stmt.executeQuery();
+//            String createDefinition = "";
+//            if (resultSet.next()) {
+//                //                createDefinition = "CREATE OR REPLACE VIEW " + viewName + " AS\n" + resultSet.getString(1);
+//                createDefinition = resultSet.getString(1);
+//            }
+//            IOUtil.close(resultSet);
+//            IOUtil.close(stmt);
+//            return createDefinition;
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            throw new DBException(ex);
+//        }
+//    }
+
+    @Override
+    public <T extends DBColumn> List<T> selectColumns(ShellColumnSelectParam param) {
+        return List.of();
     }
 
-    /**
-     * 查询触发器的创建语句
-     *
-     * @param schema      库名称或者模式名称
-     * @param triggerName 触发器名称
-     * @return 创建语句
-     */
-    public String showCreateTrigger(String schema, String triggerName) {
-        try {
-            Connection connection = this.connManager.connection(schema);
-            String sql = "SELECT DBMS_METADATA.GET_DDL('TRIGGER', ?) FROM DUAL";
-            this.printSql(sql);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, triggerName);
-            ResultSet resultSet = stmt.executeQuery();
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new DBException(ex);
-        }
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
+
     }
+
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
+
+    }
+
+    @Override
+    public void dropIndex(String database, String schema, String indexName) {
+
+    }
+//
+//    /**
+//     * 查询函数的创建语句
+//     *
+//     * @param schema       库名称或者模式名称
+//     * @param functionName 函数名称
+//     * @return 创建语句
+//     */
+//    public String showCreateFunction(String schema, String functionName) {
+//        try {
+//            Connection connection = this.connManager.connection(schema);
+//            String sql = "SELECT DBMS_METADATA.GET_DDL('FUNCTION', ?) FROM DUAL";
+//            this.printSql(sql);
+//            PreparedStatement stmt = connection.prepareStatement(sql);
+//            stmt.setString(1, functionName);
+//            ResultSet resultSet = stmt.executeQuery();
+//            String createDefinition = "";
+//            if (resultSet.next()) {
+//                createDefinition = resultSet.getString(1);
+//            }
+//            IOUtil.close(resultSet);
+//            IOUtil.close(stmt);
+//            return createDefinition;
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            throw new DBException(ex);
+//        }
+//    }
+//
+//    /**
+//     * 查询过程的创建语句
+//     *
+//     * @param schema        库名称或者模式名称
+//     * @param procedureName 过程名称
+//     * @return 创建语句
+//     */
+//    public String showCreateProcedure(String schema, String procedureName) {
+//        try {
+//            Connection connection = this.connManager.connection(schema);
+//            String sql = "SELECT DBMS_METADATA.GET_DDL('PROCEDURE', ?) FROM DUAL";
+//            this.printSql(sql);
+//            PreparedStatement stmt = connection.prepareStatement(sql);
+//            stmt.setString(1, procedureName);
+//            ResultSet resultSet = stmt.executeQuery();
+//            String createDefinition = "";
+//            if (resultSet.next()) {
+//                createDefinition = resultSet.getString(1);
+//            }
+//            IOUtil.close(resultSet);
+//            IOUtil.close(stmt);
+//            return createDefinition;
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            throw new DBException(ex);
+//        }
+//    }
+
+//    /**
+//     * 查询触发器的创建语句
+//     *
+//     * @param schema      库名称或者模式名称
+//     * @param triggerName 触发器名称
+//     * @return 创建语句
+//     */
+//    public String showCreateTrigger(String schema, String triggerName) {
+//        try {
+//            Connection connection = this.connManager.connection(schema);
+//            String sql = "SELECT DBMS_METADATA.GET_DDL('TRIGGER', ?) FROM DUAL";
+//            this.printSql(sql);
+//            PreparedStatement stmt = connection.prepareStatement(sql);
+//            stmt.setString(1, triggerName);
+//            ResultSet resultSet = stmt.executeQuery();
+//            String createDefinition = "";
+//            if (resultSet.next()) {
+//                createDefinition = resultSet.getString(1);
+//            }
+//            IOUtil.close(resultSet);
+//            IOUtil.close(stmt);
+//            return createDefinition;
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            throw new DBException(ex);
+//        }
+//    }
 
     //    public String showCreateEvent(String dbName, String eventName) {
     //        try {
@@ -1562,6 +1633,11 @@ public class ShellDamengClient implements DBClient {
         } catch (Exception ex) {
             throw new DBException(ex);
         }
+    }
+
+    @Override
+    public <T extends DBTable> T selectTable(ShellTableSelectParam param) {
+        return null;
     }
 
     /**
@@ -1614,35 +1690,35 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
-    /**
-     * 查询表（含完整定义）
-     *
-     * @param schema    库名称或者模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public DamengTable selectTable(String schema, String tableName) {
-        DamengSelectTableParam param = new DamengSelectTableParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+//    /**
+//     * 查询表（含完整定义）
+//     *
+//     * @param schema    库名称或者模式名称
+//     * @param tableName 表名称
+//     * @return 表对象
+//     */
+//    public DamengTable selectTable(String schema, String tableName) {
+//        DamengSelectTableParam param = new DamengSelectTableParam();
+//        param.setFull(true);
+//        param.setSchema(schema);
+//        param.setTableName(tableName);
+//        return this.selectTable(param);
+//    }
 
-    /**
-     * 查询表（不含完整定义）
-     *
-     * @param schema    库名称或者模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public DamengTable selectTableSimple(String schema, String tableName) {
-        DamengSelectTableParam param = new DamengSelectTableParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+//    /**
+//     * 查询表（不含完整定义）
+//     *
+//     * @param schema    库名称或者模式名称
+//     * @param tableName 表名称
+//     * @return 表对象
+//     */
+//    public DamengTable selectTableSimple(String schema, String tableName) {
+//        DamengSelectTableParam param = new DamengSelectTableParam();
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setTableName(tableName);
+//        return this.selectTable(param);
+//    }
 
     /**
      * 查询表
@@ -1948,28 +2024,33 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
-    /**
-     * 视图是否存在
-     *
-     * @param schema   库名称或者模式名称
-     * @param viewName 视图名称
-     * @return 结果
-     */
-    public boolean existView(String schema, String viewName) {
-        boolean result;
-        try {
-            String sql = "SELECT COUNT(*) FROM ALL_VIEWS WHERE OWNER = ? AND VIEW_NAME = ?";
-            PreparedStatement statement = this.connManager.connection(schema).prepareStatement(sql);
-            statement.setString(1, schema);
-            statement.setString(2, viewName);
-            ResultSet resultSet = statement.executeQuery();
-            result = resultSet.next() && resultSet.getInt(1) > 0;
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            throw new DBException(ex);
-        }
-        return result;
+//    /**
+//     * 视图是否存在
+//     *
+//     * @param schema   库名称或者模式名称
+//     * @param viewName 视图名称
+//     * @return 结果
+//     */
+//    public boolean existView(String schema, String viewName) {
+//        boolean result;
+//        try {
+//            String sql = "SELECT COUNT(*) FROM ALL_VIEWS WHERE OWNER = ? AND VIEW_NAME = ?";
+//            PreparedStatement statement = this.connManager.connection(schema).prepareStatement(sql);
+//            statement.setString(1, schema);
+//            statement.setString(2, viewName);
+//            ResultSet resultSet = statement.executeQuery();
+//            result = resultSet.next() && resultSet.getInt(1) > 0;
+//            IOUtil.close(resultSet);
+//            IOUtil.close(statement);
+//        } catch (Exception ex) {
+//            throw new DBException(ex);
+//        }
+//        return result;
+//    }
+
+    @Override
+    public void dropView(DBView view) {
+
     }
 
     /**
@@ -2500,6 +2581,16 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
+    @Override
+    public <T extends DBForeignKey> List<T> selectForeignKeys(DBForeignKeySelectParam param) {
+        return List.of();
+    }
+
+    @Override
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> param) {
+
+    }
+
     //    /**
     //     * 重命名事件
     //     *
@@ -2863,18 +2954,18 @@ public class ShellDamengClient implements DBClient {
         return this.selectFunctions(param);
     }
 
-    /**
-     * 查询函数列表（不含完整定义）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 函数列表
-     */
-    public List<DamengFunction> selectFunctionsSimple(String schema) {
-        DamengSelectFunctionParam param = new DamengSelectFunctionParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
+//    /**
+//     * 查询函数列表（不含完整定义）
+//     *
+//     * @param schema 库名称或者模式名称
+//     * @return 函数列表
+//     */
+//    public List<DamengFunction> selectFunctionsSimple(String schema) {
+//        DamengSelectFunctionParam param = new DamengSelectFunctionParam();
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        return this.selectFunctions(param);
+//    }
 
     /**
      * 查询函数列表
@@ -2958,31 +3049,31 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
-    /**
-     * 查询过程列表（含完整定义）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 过程列表
-     */
-    public List<DamengProcedure> selectProcedures(String schema) {
-        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
+//    /**
+//     * 查询过程列表（含完整定义）
+//     *
+//     * @param schema 库名称或者模式名称
+//     * @return 过程列表
+//     */
+//    public List<DamengProcedure> selectProcedures(String schema) {
+//        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
+//        param.setFull(true);
+//        param.setSchema(schema);
+//        return this.selectProcedures(param);
+//    }
 
-    /**
-     * 查询过程列表（不含完整定义）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 过程列表
-     */
-    public List<DamengProcedure> selectProceduresSimple(String schema) {
-        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
+//    /**
+//     * 查询过程列表（不含完整定义）
+//     *
+//     * @param schema 库名称或者模式名称
+//     * @return 过程列表
+//     */
+//    public List<DamengProcedure> selectProceduresSimple(String schema) {
+//        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        return this.selectProcedures(param);
+//    }
 
     /**
      * 查询过程列表
@@ -3066,35 +3157,35 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
-    /**
-     * 查询过程（含完整定义）
-     *
-     * @param schema        库名称或者模式名称
-     * @param procedureName 过程名称
-     * @return 过程对象
-     */
-    public DamengProcedure selectProcedure(String schema, String procedureName) {
-        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
-
-    /**
-     * 查询过程（不含完整定义）
-     *
-     * @param schema        库名称或者模式名称
-     * @param procedureName 过程名称
-     * @return 过程对象
-     */
-    public DamengProcedure selectProcedureSimple(String schema, String procedureName) {
-        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
+//    /**
+//     * 查询过程（含完整定义）
+//     *
+//     * @param schema        库名称或者模式名称
+//     * @param procedureName 过程名称
+//     * @return 过程对象
+//     */
+//    public DamengProcedure selectProcedure(String schema, String procedureName) {
+//        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
+//        param.setFull(true);
+//        param.setSchema(schema);
+//        param.setProcedureName(procedureName);
+//        return this.selectProcedure(param);
+//    }
+//
+//    /**
+//     * 查询过程（不含完整定义）
+//     *
+//     * @param schema        库名称或者模式名称
+//     * @param procedureName 过程名称
+//     * @return 过程对象
+//     */
+//    public DamengProcedure selectProcedureSimple(String schema, String procedureName) {
+//        DamengSelectProcedureParam param = new DamengSelectProcedureParam();
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setProcedureName(procedureName);
+//        return this.selectProcedure(param);
+//    }
 
     /**
      * 查询过程
@@ -3253,35 +3344,35 @@ public class ShellDamengClient implements DBClient {
         }
     }
 
-    /**
-     * 查询函数（含完整定义）
-     *
-     * @param schema       库名称或者模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public DamengFunction selectFunction(String schema, String functionName) {
-        DamengSelectFunctionParam param = new DamengSelectFunctionParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
+//    /**
+//     * 查询函数（含完整定义）
+//     *
+//     * @param schema       库名称或者模式名称
+//     * @param functionName 函数名称
+//     * @return 函数对象
+//     */
+//    public DamengFunction selectFunction(String schema, String functionName) {
+//        DamengSelectFunctionParam param = new DamengSelectFunctionParam();
+//        param.setFull(true);
+//        param.setSchema(schema);
+//        param.setFunctionName(functionName);
+//        return this.selectFunction(param);
+//    }
 
-    /**
-     * 查询函数（不含完整定义）
-     *
-     * @param schema       库名称或者模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public DamengFunction selectFunctionSimple(String schema, String functionName) {
-        DamengSelectFunctionParam param = new DamengSelectFunctionParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
+//    /**
+//     * 查询函数（不含完整定义）
+//     *
+//     * @param schema       库名称或者模式名称
+//     * @param functionName 函数名称
+//     * @return 函数对象
+//     */
+//    public DamengFunction selectFunctionSimple(String schema, String functionName) {
+//        DamengSelectFunctionParam param = new DamengSelectFunctionParam();
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setFunctionName(functionName);
+//        return this.selectFunction(param);
+//    }
 
     /**
      * 查询函数
